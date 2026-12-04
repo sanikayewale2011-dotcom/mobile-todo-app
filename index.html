@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do App</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;padding:16px}
+.card{max-width:480px;margin:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{text-align:center;margin:0 0 4px}
+p.sub{text-align:center;color:#64748b;margin:0 0 16px;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font-size:15px}
+button.add{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold}
+.filters{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.filters button{padding:8px 12px;border-radius:20px;border:1px solid #cbd5e1;background:#fff}
+.filters button.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.task{display:flex;align-items:center;gap:10px;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px}
+.task.done{opacity:.6;text-decoration:line-through}
+.task b{flex:1}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff}
+.work{background:#ef4444}.personal{background:#22c55e}.study{background:#a855f7}
+.del{background:#fee2e2;border:none;padding:8px 10px;border-radius:8px}
+.empty{text-align:center;color:#94a3b8;padding:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>✅ My To-Do App</h1>
+<p class="sub">by Sanika Yewale</p>
+<input id="taskInput" placeholder="New task liha... e.g. Homework karaycha">
+<select id="catInput">
+<option value="work">💼 Work</option>
+<option value="personal">🏠 Personal</option>
+<option value="study">📚 Study</option>
+</select>
+<button class="add" onclick="addTask()">+ Add Task</button>
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">All</button>
+<button onclick="
