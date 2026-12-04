@@ -3,75 +3,172 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My To-Do App</title>
+<title>Expense Tracker Pro</title>
+<link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f1f5f9;padding:16px}
-.card{max-width:480px;margin:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-h1{text-align:center;margin:0 0 4px}
-p.sub{text-align:center;color:#64748b;margin:0 0 16px;font-size:14px}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font-size:15px}
-button.add{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold}
-.filters{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
-.filters button{padding:8px 12px;border-radius:20px;border:1px solid #cbd5e1;background:#fff}
-.filters button.active{background:#2563eb;color:#fff;border-color:#2563eb}
-.task{display:flex;align-items:center;gap:10px;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px}
-.task.done{opacity:.6;text-decoration:line-through}
-.task b{flex:1}
-.badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff}
-.work{background:#ef4444}.personal{background:#22c55e}.study{background:#a855f7}
-.del{background:#fee2e2;border:none;padding:8px 10px;border-radius:8px}
-.empty{text-align:center;color:#94a3b8;padding:20px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f1f5f9;padding-bottom:80px}
+.header{background:#7c3aed;color:#fff;padding:20px;text-align:center;border-radius:0 0 20px 20px}
+.header h1{font-size:22px}
+.header p{font-size:13px;opacity:0.9}
+.card{background:#fff;margin:15px;padding:16px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.card h3{font-size:15px;margin-bottom:8px}
+.budget-bar{background:#e9d5ff;height:12px;border-radius:20px;overflow:hidden;margin:10px 0}
+.budget-fill{height:100%;background:#22c55e;width:0%;transition:0.5s}
+.budget-fill.warning{background:#f59e0b}
+.budget-fill.danger{background:#ef4444}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+button{width:100%;padding:13px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+button:active{transform:scale(0.98)}
+.exp-item{display:flex;gap:10px;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px;align-items:center}
+.exp-item img{width:50px;height:50px;object-fit:cover;border-radius:10px}
+.exp-item b{font-size:15px}
+.exp-item span{font-size:12px;color:#64748b}
+.price{margin-left:auto;font-weight:700;color:#7c3aed}
+.del{color:red;background:none;width:auto;padding:5px;font-size:18px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -2px 10px rgba(0,0,0,0.08)}
+.nav div{text-align:center;font-size:13px;color:#94a3b8;cursor:pointer}
+.nav div.active{color:#7c3aed;font-weight:700}
+.page{display:none;padding:5px}
+.page.active{display:block}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:#f5f3ff;padding:12px;border-radius:12px;text-align:center}
+.stat b{font-size:18px}
+.stat p{font-size:12px;color:#64748b}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>✅ My To-Do App</h1>
-<p class="sub">by Sanika Yewale</p>
-<input id="taskInput" placeholder="New task liha... e.g. Homework karaycha">
-<select id="catInput">
-<option value="work">💼 Work</option>
-<option value="personal">🏠 Personal</option>
-<option value="study">📚 Study</option>
-</select>
-<button class="add" onclick="addTask()">+ Add Task</button>
-<div class="filters">
-<button class="active" onclick="setFilter('all',this)">All</button>
-<button onclick="setFilter('work',this)">Work</button>
-<button onclick="setFilter('personal',this)">Personal</button>
-<button onclick="setFilter('study',this)">Study</button>
+
+<div class="header">
+<h1>💰 Expense Tracker Pro</h1>
+<p>Track Your Money Smartly</p>
 </div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="card">
+<h3>Monthly Overview</h3>
+<div class="stat">
+<div><b id="totalSpent">₹0</b><p>Total Spent</p></div>
+<div><b id="totalCount">0</b><p>Total Expenses</p></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Monthly Budget</h3>
+<input type="number" id="budgetInput" placeholder="Enter Monthly Budget - Ex: 2000">
+<button onclick="saveBudget()">Save Budget</button>
+<div class="budget-bar"><div id="budgetFill" class="budget-fill"></div></div>
+<p id="budgetText" style="font-size:13px;color:#64748b">Set your budget to track spending</p>
+</div>
+
+<div class="card">
+<h3>Category Wise</h3>
+<p id="catList" style="font-size:14px;line-height:26px">No data yet</p>
+</div>
+</div>
+
+<!-- ADD -->
+<div id="add" class="page">
+<div class="card">
+<h3>Add New Expense</h3>
+<input type="text" id="expName" placeholder="What did you spend on? - Ex: Vada Pav">
+<input type="number" id="expAmount" placeholder="Amount - Ex: 30">
+<input type="date" id="expDate">
+<select id="expCat">
+<option value="Food">🍔 Food</option>
+<option value="Travel">🚌 Travel</option>
+<option value="Study">📚 Study</option>
+<option value="Shopping">🛍️ Shopping</option>
+<option value="Other">📦 Other</option>
+</select>
+<textarea id="expNote" placeholder="Note - Ex: With friends"></textarea>
+<input type="file" id="expPhoto" accept="image/*">
+<button onclick="addExpense()">+ Add Expense</button>
+<p id="msg" style="text-align:center;color:green;margin-top:8px"></p>
+</div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="page">
+<div class="card">
+<h3>Search & Filter</h3>
+<input type="text" id="search" placeholder="Search by name, category..." oninput="render()">
+<input type="date" id="filterDate" onchange="render()">
+</div>
+<div class="card">
+<h3>All Expenses</h3>
 <div id="list"></div>
 </div>
+</div>
+
+<div class="nav">
+<div class="active" onclick="show('home',this)">🏠<br>Home</div>
+<div onclick="show('add',this)">➕<br>Add</div>
+<div onclick="show('history',this)">📋<br>History</div>
+</div>
+
 <script>
-let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
-let filter='all';
-function save(){localStorage.setItem('tasks',JSON.stringify(tasks));render();}
-function addTask(){
-let t=document.getElementById('taskInput').value.trim();
-let c=document.getElementById('catInput').value;
-if(!t) return alert('Task liha adhi!');
-tasks.push({text:t,cat:c,done:false});
-document.getElementById('taskInput').value='';
-save();
+let data = JSON.parse(localStorage.getItem('expenses')||'[]');
+let budget = localStorage.getItem('budget')||'';
+document.getElementById('budgetInput').value = budget;
+document.getElementById('expDate').valueAsDate = new Date();
+
+function show(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));
+el.classList.add('active');
 }
-function setFilter(f,btn){
-filter=f;
-document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');render();
+function saveBudget(){
+budget = document.getElementById('budgetInput').value;
+localStorage.setItem('budget',budget);
+render();
+alert('Budget Saved!');
+}
+function addExpense(){
+let name=document.getElementById('expName').value;
+let amt=document.getElementById('expAmount').value;
+let date=document.getElementById('expDate').value;
+let cat=document.getElementById('expCat').value;
+let note=document.getElementById('expNote').value;
+let file=document.getElementById('expPhoto').files[0];
+if(!name||!amt){alert('Please enter Name and Amount');return;}
+let reader=new FileReader();
+reader.onload=function(e){ saveData(e.target.result); };
+if(file) reader.readAsDataURL(file); else saveData('');
+function saveData(photo){
+data.push({name,amt:parseFloat(amt),date,cat,note,photo});
+localStorage.setItem('expenses',JSON.stringify(data));
+document.getElementById('msg').innerText='Added Successfully!';
+document.getElementById('expName').value='';document.getElementById('expAmount').value='';document.getElementById('expNote').value='';
+render();
+}
+}
+function delExp(i){
+if(confirm('Delete this expense?')){data.splice(i,1);localStorage.setItem('expenses',JSON.stringify(data));render();}
 }
 function render(){
-let list=document.getElementById('list');
-let show=tasks.filter(x=>filter=='all'||x.cat==filter);
-if(show.length==0){list.innerHTML='<div class="empty">Kahi task nahi. Navin task add kara!</div>';return;}
-list.innerHTML=show.map((t,i)=>{
-let idx=tasks.indexOf(t);
-return `<div class="task ${t.done?'done':''}">
-<input type="checkbox" ${t.done?'checked':''} onchange="tasks[${idx}].done=!tasks[${idx}].done;save()">
-<b>${t.text}</b>
-<span class="badge ${t.cat}">${t.cat}</span>
-<button class="del" onclick="tasks.splice(${idx},1);save()">🗑️</button>
-</div>`}).join('');
+let total=data.reduce((s,x)=>s+x.amt,0);
+document.getElementById('totalSpent').innerText='₹'+total;
+document.getElementById('totalCount').innerText=data.length;
+let cats={};
+data.forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+x.amt});
+document.getElementById('catList').innerHTML=Object.keys(cats).length?Object.keys(cats).map(c=>c+' : ₹'+cats[c]).join('<br>'):'No data yet';
+let pct=budget?Math.min(100,(total/budget)*100):0;
+let fill=document.getElementById('budgetFill');
+fill.style.width=pct+'%';
+fill.className='budget-fill'+(pct>=90?' danger':pct>=70?' warning':'');
+document.getElementById('budgetText').innerText=budget?`Spent ₹${total} of ₹${budget} (${Math.round(pct)}%)`:'Set your budget to track spending';
+let q=document.getElementById('search').value.toLowerCase();
+let fd=document.getElementById('filterDate').value;
+let html='';
+data.forEach((x,i)=>{
+if(q && !(x.name.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q)||x.note.toLowerCase().includes(q))) return;
+if(fd && x.date!==fd) return;
+html+=`<div class="exp-item">${x.photo?`<img src="${x.photo}">`:''}<div><b>${x.name}</b><br><span>${x.cat} • ${x.date}<br>${x.note||''}</span></div><div class="price">₹${x.amt}</div><button class="del" onclick="delExp(${i})">✕</button></div>`;
+});
+document.getElementById('list').innerHTML=html||'<p style="text-align:center;color:#94a3b8">No expenses found</p>';
 }
 render();
 </script>
