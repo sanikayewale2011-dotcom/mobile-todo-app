@@ -37,4 +37,43 @@ button.add{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;bor
 <button class="add" onclick="addTask()">+ Add Task</button>
 <div class="filters">
 <button class="active" onclick="setFilter('all',this)">All</button>
-<button onclick="
+<button onclick="setFilter('work',this)">Work</button>
+<button onclick="setFilter('personal',this)">Personal</button>
+<button onclick="setFilter('study',this)">Study</button>
+</div>
+<div id="list"></div>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+let filter='all';
+function save(){localStorage.setItem('tasks',JSON.stringify(tasks));render();}
+function addTask(){
+let t=document.getElementById('taskInput').value.trim();
+let c=document.getElementById('catInput').value;
+if(!t) return alert('Task liha adhi!');
+tasks.push({text:t,cat:c,done:false});
+document.getElementById('taskInput').value='';
+save();
+}
+function setFilter(f,btn){
+filter=f;
+document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');render();
+}
+function render(){
+let list=document.getElementById('list');
+let show=tasks.filter(x=>filter=='all'||x.cat==filter);
+if(show.length==0){list.innerHTML='<div class="empty">Kahi task nahi. Navin task add kara!</div>';return;}
+list.innerHTML=show.map((t,i)=>{
+let idx=tasks.indexOf(t);
+return `<div class="task ${t.done?'done':''}">
+<input type="checkbox" ${t.done?'checked':''} onchange="tasks[${idx}].done=!tasks[${idx}].done;save()">
+<b>${t.text}</b>
+<span class="badge ${t.cat}">${t.cat}</span>
+<button class="del" onclick="tasks.splice(${idx},1);save()">🗑️</button>
+</div>`}).join('');
+}
+render();
+</script>
+</body>
+</html>
